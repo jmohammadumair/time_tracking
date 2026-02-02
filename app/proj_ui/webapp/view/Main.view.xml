@@ -1,0 +1,148 @@
+<mvc:View
+    controllerName="projui.controller.Main"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:table="sap.ui.table"
+    xmlns:core="sap.ui.core">
+
+<Page title="Enter Time">
+    <content>
+
+        <OverflowToolbar>
+            <Button icon="sap-icon://navigation-left-arrow" press="onPreviousWeek"/>
+            <Title text="{ui>/weekLabel}" />
+            <Button icon="sap-icon://navigation-right-arrow" press="onNextWeek"/>
+            <ToolbarSpacer/>
+            <Button text="Add Row" icon="sap-icon://add" press="onAddRow"/>
+            <Button text="Save" type="Emphasized" press="onSave"/>
+            <Button text="Submit" type="Emphasized" icon="sap-icon://paper-plane" press="onSubmit"/>
+            <Button text="Manager Dashboard" icon="sap-icon://manager" press="onOpenManagerDashboard"/>
+        </OverflowToolbar>
+
+        <table:Table
+            rows="{ui>/rows}"
+            selectionMode="None"
+            visibleRowCount="7">
+
+            <table:columns>
+
+                <!-- Project -->
+                <table:Column width="18rem">
+                    <Label text="Project"/>
+                    <table:template>
+                        <ComboBox
+                            items="{/WorkAssignments}"
+                            selectedKey="{ui>project_ID}"
+                            change="onProjectChange"
+                            editable="{path:'ui>status', formatter:'.formatter.isEditable'}">
+                            <core:ListItem
+                                key="{project_ID}"
+                                text="{projectName}"
+                                additionalText="{project_ID}"/>
+                        </ComboBox>
+                    </table:template>
+                </table:Column>
+
+                <!-- Day columns -->
+                <table:Column width="6rem" hAlign="Center">
+                    <Label text="{ui>/dayLabels/0}"/>
+                    <table:template>
+                        <Input value="{ui>mon}" type="Number"
+                            editable="{parts:[
+                                {path:'ui>status'},
+                                {path:'ui>dayValid/0'}
+                            ], formatter:'.formatter.isDayEditable'}"/>
+                    </table:template>
+                </table:Column>
+
+                <table:Column width="6rem" hAlign="Center">
+                    <Label text="{ui>/dayLabels/1}"/>
+                    <table:template>
+                        <Input value="{ui>tue}" type="Number"
+                            editable="{parts:[
+                                {path:'ui>status'},
+                                {path:'ui>dayValid/1'}
+                            ], formatter:'.formatter.isDayEditable'}"/>
+                    </table:template>
+                </table:Column>
+
+                <table:Column width="6rem" hAlign="Center">
+                    <Label text="{ui>/dayLabels/2}"/>
+                    <table:template>
+                        <Input value="{ui>wed}" type="Number"
+                            editable="{parts:[
+                                {path:'ui>status'},
+                                {path:'ui>dayValid/2'}
+                            ], formatter:'.formatter.isDayEditable'}"/>
+                    </table:template>
+                </table:Column>
+
+                <table:Column width="6rem" hAlign="Center">
+                    <Label text="{ui>/dayLabels/3}"/>
+                    <table:template>
+                        <Input value="{ui>thu}" type="Number"
+                            editable="{parts:[
+                                {path:'ui>status'},
+                                {path:'ui>dayValid/3'}
+                            ], formatter:'.formatter.isDayEditable'}"/>
+                    </table:template>
+                </table:Column>
+
+                <table:Column width="6rem" hAlign="Center">
+                    <Label text="{ui>/dayLabels/4}"/>
+                    <table:template>
+                        <Input value="{ui>fri}" type="Number"
+                            editable="{parts:[
+                                {path:'ui>status'},
+                                {path:'ui>dayValid/4'}
+                            ], formatter:'.formatter.isDayEditable'}"/>
+                    </table:template>
+                </table:Column>
+
+                <table:Column width="6rem" hAlign="Center">
+                    <Label text="{ui>/dayLabels/5}"/>
+                    <table:template>
+                        <Input value="{ui>sat}" type="Number"
+                            editable="{parts:[
+                                {path:'ui>status'},
+                                {path:'ui>dayValid/5'}
+                            ], formatter:'.formatter.isDayEditable'}"/>
+                    </table:template>
+                </table:Column>
+
+                <table:Column width="6rem" hAlign="Center">
+                    <Label text="{ui>/dayLabels/6}"/>
+                    <table:template>
+                        <Input value="{ui>sun}" type="Number"
+                            editable="{parts:[
+                                {path:'ui>status'},
+                                {path:'ui>dayValid/6'}
+                            ], formatter:'.formatter.isDayEditable'}"/>
+                    </table:template>
+                </table:Column>
+
+                <!-- Status -->
+                <table:Column width="8rem">
+                    <Label text="Status"/>
+                    <table:template>
+                        <ObjectStatus
+                            text="{path:'ui>status', formatter:'.formatter.statusText'}"
+                            state="{path:'ui>status', formatter:'.formatter.statusState'}"/>
+                    </table:template>
+                </table:Column>
+
+                <!-- Delete -->
+                <table:Column width="4rem">
+                    <table:template>
+                        <Button icon="sap-icon://delete"
+                            press="onDeleteRow"
+                            enabled="{path:'ui>status', formatter:'.formatter.isEditable'}"/>
+                    </table:template>
+                </table:Column>
+
+            </table:columns>
+        </table:Table>
+
+    </content>
+</Page>
+</mvc:View>

@@ -1,0 +1,85 @@
+<mvc:View
+    controllerName="projui.controller.ManagerDashboard"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:table="sap.ui.table"
+    xmlns:core="sap.ui.core">
+
+<Page
+    title="Manager Approval Dashboard"
+    showNavButton="true"
+    navButtonPress="onNavBack">
+
+
+    <content>
+
+        <Table
+            id="idApprovalTable"
+            items="{
+                path: '/TimeEntries',
+                filters: [
+                    { path: 'status', operator: 'EQ', value1: 'Submitted' }
+                ]
+            }">
+
+            <columns>
+
+                <Column>
+                    <Text text="Employee"/>
+                </Column>
+
+                <Column>
+                    <Text text="Project"/>
+                </Column>
+
+                <Column>
+                    <Text text="Date"/>
+                </Column>
+
+                <Column>
+                    <Text text="Hours"/>
+                </Column>
+
+                <Column>
+                    <Text text="Status"/>
+                </Column>
+
+                <Column>
+                    <Text text="Actions"/>
+                </Column>
+
+            </columns>
+
+            <items>
+                <ColumnListItem>
+                    <cells>
+
+                        <Text text="{employee_ID}"/>
+                        <Text text="{project_ID}"/>
+                        <Text text="{date}"/>
+                        <Text text="{duration}"/>
+                        <ObjectStatus
+                            text="{status}"
+                            state="Information"/>
+
+                        <HBox>
+                            <Button
+                                text="Approve"
+                                type="Accept"
+                                press="onApprove"/>
+                            <Button
+                                text="Reject"
+                                type="Reject"
+                                press="onReject"/>
+                        </HBox>
+
+                    </cells>
+                </ColumnListItem>
+            </items>
+
+        </Table>
+
+    </content>
+
+</Page>
+</mvc:View>

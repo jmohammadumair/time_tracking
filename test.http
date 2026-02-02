@@ -1,0 +1,133 @@
+############################################################
+### 0. VERIFY ASSIGNMENTS (Precondition)
+############################################################
+GET http://localhost:4005/odata/v4/time-tracking/WorkAssignments
+
+
+############################################################
+### 1. CREATE VALID ASSIGNMENT (Test Setup)
+############################################################
+POST http://localhost:4005/odata/v4/time-tracking/WorkAssignments
+Content-Type: application/json
+
+{
+  "employee_ID": "umair@example.com",
+  "project_ID": "PROJ_001",
+  "projectName": "Max Project",
+  "validFrom": "2026-01-01",
+  "validTo": "2026-12-31"
+}
+
+###
+GET http://localhost:4005/odata/v4/time-tracking/WorkAssignments
+
+############################################################
+### 2. TEMPORAL GATEKEEPER — VALID ENTRY (SHOULD PASS)
+############################################################
+POST http://localhost:4005/odata/v4/time-tracking/TimeEntries
+Content-Type: application/json
+
+{
+  "employee_ID": "umair@example.com",
+  "project_ID": "PROJ_001",
+  "date": "2026-01-05",
+  "duration": 8,
+  "status": "Draft"
+}
+
+# EXPECTED:
+# - 201 Created
+# - Entry persisted
+
+
+############################################################
+### 3. TEMPORAL GATEKEEPER — INVALID DATE (SHOULD FAIL)
+############################################################
+POST http://localhost:4005/odata/v4/time-tracking/TimeEntries
+Content-Type: application/json
+
+{
+  "employee_ID": "umair@example.com",
+  "project_ID": "PROJ_001",
+  "date": "2025-12-31",
+  "duration": 8
+}
+
+# EXPECTED:
+# - 400 Bad Request
+# - "No valid assignment for this date"
+# - NO DB INSERT
+
+
+############################################################
+### 4. TEMPORAL GATEKEEPER — WRONG PROJECT (SHOULD FAIL)
+############################################################
+POST http://localhost:4005/odata/v4/time-tracking/TimeEntries
+Content-Type: application/json
+
+{
+  "employee_ID": "umair@example.com",
+  "project_ID": "INVALID_PROJ",
+  "date": "2026-06-15",
+  "duration": 4
+}
+
+# EXPECTED:
+# - 400 Bad Request
+# - Assignment validation blocks entry
+
+
+############################################################
+### 5. VERIFY SAVED ENTRIES (POST-SAVE STATE)
+############################################################
+GET http://localhost:4005/odata/v4/time-tracking/TimeEntries
+
+# EXPECTED:
+# - Only ONE entry
+# - status = Draft (or Saved based on UI flow)
+
+
+############################################################
+### 6. SUBMIT WEEK (BUSINESS ACTION)
+############################################################
+POST http://localhost:4005/odata/v4/time-tracking/submitWeek
+Content-Type: application/json
+Authorization: Basic umair@example.com:
+
+{
+  "employee_ID": "umair@example.com",
+  "weekStartDate": "2026-01-01"
+}
+
+# EXPECTED:
+# - 200 OK
+# - "Successfully submitted X entries"
+
+
+############################################################
+### 7. VERIFY STATUS AFTER SUBMIT
+############################################################
+GET http://localhost:4005/odata/v4/time-tracking/TimeEntries
+
+# EXPECTED:
+# - status = Submitted
+# - Entry is now manager-visible
+
+
+### approving the entry
+PATCH http://localhost:4005/odata/v4/time-tracking/TimeEntries('1a87befd-6d14-48bb-a34b-845f1edfc76e')
+Content-Type: application/json
+
+{
+  "status": "Approved"
+}
+
+
+### rejecting the entry
+PATCH http://localhost:4005/odata/v4/time-tracking/TimeEntries('24edf360-a8f4-43f3-88c6-8fd262476032')
+Content-Type: application/json
+
+{
+  "status": "Rejected",
+  "rejectionReason": "Incorrect hours"
+}
